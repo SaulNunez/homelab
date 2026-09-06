@@ -9,5 +9,4 @@ spec:
     - protocol: TCP
       port: 6052
       targetPort: 6052
-      nodePort: 30052
-  type: NodePort # Change to NodePort or LoadBalancer if you aren't using an Ingress
+  type: ClusterIP # Reached via the Tailscale Ingress; no LAN NodePort needed

@@ -3,11 +3,10 @@ kind: Service
 metadata:
   name: wallos-service
 spec:
-  type: NodePort # Exposes the service on a specific port across your cluster nodes
+  type: ClusterIP # Reached via the Tailscale Ingress; no LAN NodePort needed
   selector:
     app: wallos
   ports:
     - protocol: TCP
       port: 80         # Internal container port
       targetPort: 80   # Container's listen port
-      nodePort: 32282  # You can access Wallos in your browser using this port

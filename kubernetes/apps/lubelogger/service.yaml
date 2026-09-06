@@ -5,11 +5,10 @@ metadata:
   labels:
     app: lubelogger
 spec:
-  type: NodePort
+  type: ClusterIP # Reached via the Tailscale Ingress; no LAN NodePort needed
   selector:
     app: lubelogger # This perfectly matches your deployment's matchLabels
   ports:
     - protocol: TCP
       port: 8080         # The port you'd ideally want to type (e.g., http://<IP>)
       targetPort: 8080 # Points directly to LubeLogger's internal port
-      nodePort: 32000  # Forces Kubernetes to use exactly port 32000 on your LAN

@@ -3,10 +3,9 @@ kind: Service
 metadata:
   name: homeassistant-ui
 spec:
-  type: NodePort
+  type: ClusterIP # Reached via the Tailscale Ingress; no LAN NodePort needed
   ports:
     - port: 8123
       targetPort: 8123
-      nodePort: 31230  # Exposes Home Assistant on port 31230
   selector:
     app: homeassistant

@@ -34,16 +34,15 @@ spec:
   selector:
     tier: backend
 ---
-# External UI Service
+# UI Service
 apiVersion: v1
 kind: Service
 metadata:
   name: open-archiver-ui
 spec:
-  type: NodePort
+  type: ClusterIP # Reached via the Tailscale Ingress; no LAN NodePort needed
   ports:
     - port: 3000
       targetPort: 3000
-      nodePort: 32300 # Access the web UI at http://<3B-IP>:32300
   selector:
     app: open-archiver
