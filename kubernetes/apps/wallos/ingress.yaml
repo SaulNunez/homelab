@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: wallos-tailscale
-  namespace: default
+  namespace: wallos
 spec:
   ingressClassName: tailscale
   rules:

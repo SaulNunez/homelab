@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: lubelogger-lan-service
+  namespace: lubelogger
   labels:
     app: lubelogger
 spec:

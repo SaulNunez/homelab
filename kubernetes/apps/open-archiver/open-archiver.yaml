@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: open-archiver-backends
+  namespace: open-archiver
 spec:
   replicas: 1
   strategy:
@@ -95,6 +96,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: open-archiver-app
+  namespace: open-archiver
 spec:
   replicas: 1
   selector:

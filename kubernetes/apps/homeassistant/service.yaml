@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: homeassistant-ui
+  namespace: home-automation
 spec:
   type: ClusterIP # Reached via the Tailscale Ingress; no LAN NodePort needed
   ports:

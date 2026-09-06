@@ -15,7 +15,7 @@ controllers:
               initialDelaySeconds: 10
               periodSeconds: 10
         env:
-          DB_HOSTNAME: homelab-postgres-cluster-rw.default.svc.cluster.local
+          DB_HOSTNAME: homelab-postgres-cluster-rw.database.svc.cluster.local
           DB_USERNAME: immich_user
           DB_DATABASE_NAME: immich
           DB_PASSWORD:

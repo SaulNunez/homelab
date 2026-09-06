@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: lubelogger-tailscale
-  namespace: default
+  namespace: lubelogger
   annotations:
     tailscale.com/hostname: "lubelogger"
 spec:

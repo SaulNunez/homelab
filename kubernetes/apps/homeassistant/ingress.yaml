@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: homeassistant-tailscale
-  namespace: default
+  namespace: home-automation
   annotations:
     # 1. Instructs the operator to expose this via Tailscale
     tailscale.com/expose: "true"
