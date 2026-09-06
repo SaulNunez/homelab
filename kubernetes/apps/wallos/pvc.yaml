@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wallos-logos-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi # For storing uploaded custom brand logos
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wallos-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi # Wallos uses SQLite; 2GB is plenty for tracking subscriptions

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto # <-- This matches the "mosquitto" string in mqtt://mosquitto:1883
+  labels:
+    app: mosquitto
+spec:
+  type: ClusterIP   # <-- Keeps it secure and internal to the cluster network
+  ports:
+    - port: 1883     # The port other pods will target
+      targetPort: 1883 # The port the Mosquitto container is actually listening on
+  selector:
+    app: mosquitto # <-- This MUST perfectly match the label on your Mosquitto deployment template

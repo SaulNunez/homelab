@@ -1,0 +1,42 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: homelab-postgres-cluster
+spec:
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: orangepi3b
+  instances: 1
+
+  storage:
+    size: 5Gi
+
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18
+
+  postgresql:
+    shared_preload_libraries:
+      - "vchord.so"
+
+  bootstrap:
+    initdb:
+      postInitSQL:
+        - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "1Gi"
+      cpu: "1"
+  managed:
+    roles:
+    - name: openarchiver_user
+      login: true
+      passwordSecret:
+        name: open-archiver-db-password
+    - name: immich_user
+      login: true
+      passwordSecret:
+        name: immich-db-password
+

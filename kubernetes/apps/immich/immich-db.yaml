@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: immich-database
+spec:
+  name: immich          # The actual name inside Postgres
+  owner: immich_user     # Owned by the role created in Step 1
+  cluster:
+    name: homelab-postgres-cluster # Points directly to your existing cluster
+  databaseReclaimPolicy: retain # Prevents accidental deletion if YAML is deleted

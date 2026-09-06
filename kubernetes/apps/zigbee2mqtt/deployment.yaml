@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zigbee2mqtt
+  labels:
+    app: zigbee2mqtt
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zigbee2mqtt
+  template:
+    metadata:
+      labels:
+        app: zigbee2mqtt
+    spec:
+      nodeSelector:
+        performance: low
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+      - name: zigbee2mqtt
+        image: koenkk/zigbee2mqtt:2.14.1
+        securityContext:
+          privileged: true
+        ports:
+        - containerPort: 8080
+          name: frontend
+        readinessProbe: # requires `frontend: {port: 8080}` set in zigbee2mqtt's own configuration.yaml
+          httpGet:
+            path: /
+            port: frontend
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "150Mi"
+        env:
+        - name: TZ
+          value: "America/Chihuahua"
+        volumeMounts:
+        - name: z2m-config
+          mountPath: /app/data
+        - name: usb-serial
+          mountPath: /dev/ttyUSB0
+      volumes:
+      - name: z2m-config
+        hostPath:
+          path: /var/lib/zigbee2mqtt
+          type: Directory
+      - name: usb-serial
+        hostPath:
+          path: /dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_94dacd4015e7ed11821acf770b2af5ab-if00-port0
+          type: CharDevice

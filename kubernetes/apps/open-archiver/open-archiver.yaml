@@ -1,0 +1,172 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-archiver-backends
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      tier: backend
+  template:
+    metadata:
+      labels:
+        tier: backend
+    spec:
+#     nodeSelector:
+#       performance: high
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+          - name: POSTGRES_DB
+            value: "open_archive"
+          - name: POSTGRES_USER
+            value: "admin"
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: postgres-password
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "admin", "-d", "open_archive"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          volumeMounts:
+          - name: pgdata
+            mountPath: /var/lib/postgresql/data
+
+        - name: valkey
+          image: valkey/valkey:8-alpine
+          # We pass the password key into an internal variable first to use it in the launch command
+          env:
+          - name: VALKEY_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: redis-password
+          command: ["sh", "-c", "valkey-server --requirepass $VALKEY_PASSWORD"]
+          readinessProbe: # auth-less check; only confirms the port is accepting connections
+            tcpSocket:
+              port: 6379
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+          - name: valkeydata
+            mountPath: /data
+
+        - name: meilisearch
+          image: getmeili/meilisearch:v1.15
+          env:
+          - name: MEILI_MASTER_KEY
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: meili-master-key
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 7700
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+          - name: meilidata
+            mountPath: /meili_data
+
+        - name: tika
+          image: apache/tika:3.2.2.0-full
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 9998
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: pgdata
+          persistentVolumeClaim: { claimName: open-archiver-pgdata-pvc }
+        - name: valkeydata
+          persistentVolumeClaim: { claimName: open-archiver-valkeydata-pvc }
+        - name: meilidata
+          persistentVolumeClaim: { claimName: open-archiver-meilidata-pvc }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-archiver-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open-archiver
+  template:
+    metadata:
+      labels:
+        app: open-archiver
+    spec:
+#      nodeSelector:
+#        performance: high
+      containers:
+        - name: open-archiver
+          image: logiclabshq/open-archiver:v0.6.0
+          envFrom:
+            - configMapRef:
+                name: open-archiver-app-configmap
+          env:
+          # 1. Pull the raw database password into an internal env variable
+          - name: DB_PASS
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: postgres-password
+          # 2. Build the final DATABASE_URL using that internal variable
+          - name: DATABASE_URL
+            value: "postgresql://admin:$(DB_PASS)@postgres:5432/open_archive"
+          # 3. Pull the raw Redis password into an internal env variable
+          - name: REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: redis-password
+          # 4. Connect remaining variables natively
+          - name: MEILI_MASTER_KEY
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: meili-master-key
+          - name: JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: jwt-secret
+          - name: ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: encryption-key
+          - name: STORAGE_KEY
+            valueFrom:
+              secretKeyRef:
+                name: open-archiver-secrets
+                key: storage-key
+          ports:
+          - containerPort: 3000
+            name: http
+          readinessProbe: # no documented dedicated health endpoint; verify / is safe to poll unauthenticated
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: "512Mi"
+            limits:
+              memory: "1Gi"
+          volumeMounts:
+          - name: archiver-data
+            mountPath: /var/data/open-archiver
+      volumes:
+        - name: archiver-data
+          persistentVolumeClaim: { claimName: open-archiver-data-pvc }

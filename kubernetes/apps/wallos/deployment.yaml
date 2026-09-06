@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallos
+  labels:
+    app: wallos
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # Ensures the old pod releases the SQLite database lock before starting a new one
+  selector:
+    matchLabels:
+      app: wallos
+  template:
+    metadata:
+      labels:
+        app: wallos
+    spec:
+#      nodeSelector:
+#        performance: high # Forces Wallos to run on the Orange Pi 3B (SSD backed)
+      containers:
+      - name: wallos
+        image: bellamy/wallos:5.5.0
+        ports:
+        - containerPort: 80
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "256Mi" # Light footprint tracking app
+        volumeMounts:
+        - name: db-storage
+          mountPath: /var/www/html/db
+        - name: logos-storage
+          mountPath: /var/www/html/images/uploads/logos
+        - name: tz-config
+          mountPath: /etc/localtime
+          readOnly: true
+        - name: zone-config
+          mountPath: /etc/timezone
+          readOnly: true
+      volumes:
+      - name: db-storage
+        persistentVolumeClaim:
+          claimName: wallos-db-pvc
+      - name: logos-storage
+        persistentVolumeClaim:
+          claimName: wallos-logos-pvc
+      - name: tz-config
+        hostPath:
+          path: /etc/localtime
+      - name: zone-config
+        hostPath:
+          path: /etc/timezone

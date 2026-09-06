@@ -1,0 +1,55 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lubelogger
+  labels:
+    app: lubelogger
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lubelogger
+  template:
+    metadata:
+      labels:
+        app: lubelogger
+    spec:
+      containers:
+        # 1. Your Main Application Container
+        - name: app-container
+          image: ghcr.io/hargata/lubelogger:v1.7.2 # Replace with your actual image URL
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          # Environment variables (Replaces .env file)
+          env:
+            - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+              value: "true"
+          envFrom:
+            - configMapRef:
+                name: lubelogger-config
+#            - secretRef:
+#                name: app-secrets
+
+          # Volume Mounts (Replaces local relative paths)
+          volumeMounts:
+            - name: data-storage
+              mountPath: /App/data
+              subPath: data
+            - name: data-storage
+              mountPath: /root/.aspnet/DataProtection-Keys
+              subPath: keys
+
+      # Volumes definitions used by the containers above
+      volumes:
+        - name: data-storage
+          persistentVolumeClaim:
+            claimName: lubelogger-data-pvc

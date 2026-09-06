@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: esphome
+  labels:
+    app: esphome
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # Ensures the old pod releases the volume before the new one starts
+  selector:
+    matchLabels:
+      app: esphome
+  template:
+    metadata:
+      labels:
+        app: esphome
+    spec:
+      nodeSelector:
+        performance: low
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: esphome
+          image: ghcr.io/esphome/esphome:2026.8.2
+          ports:
+            - containerPort: 6052
+              name: web-ui
+          readinessProbe:
+            httpGet:
+              path: /
+              port: web-ui
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: config-volume
+              mountPath: /config
+            - name: timezone-volume
+              mountPath: /etc/localtime
+              readOnly: true
+      volumes:
+        - name: config-volume
+          persistentVolumeClaim:
+            claimName: esphome-config-pvc
+        - name: timezone-volume
+          hostPath:
+            path: /etc/localtime
+            type: File

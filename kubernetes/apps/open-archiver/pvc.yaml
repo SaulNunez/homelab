@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: open-archiver-data-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests: { storage: 10Gi } # Space for your archives
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: open-archiver-pgdata-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests: { storage: 5Gi } # PostgreSQL Data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: open-archiver-valkeydata-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests: { storage: 1Gi } # Valkey cache data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: open-archiver-meilidata-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests: { storage: 5Gi } # Meilisearch indices

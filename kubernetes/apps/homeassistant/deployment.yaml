@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homeassistant
+  labels:
+    app: homeassistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homeassistant
+  template:
+    metadata:
+      labels:
+        app: homeassistant
+    spec:
+      nodeSelector:
+        performance: high
+#      hostNetwork: true
+      containers:
+      - name: homeassistant
+        image: ghcr.io/home-assistant/home-assistant:2026.9.1
+        ports:
+        - containerPort: 8123 # <--- Explicitly add this line
+          name: frontend
+        readinessProbe:
+          httpGet:
+            path: /manifest.json # unauthenticated endpoint; /api/ would 401 and never pass
+            port: frontend
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          failureThreshold: 8 # HA can take a couple minutes to boot on first start
+        resources:
+          requests:
+            memory: "250Mi"
+            cpu: "200m"
+          limits:
+            memory: "500Mi"
+        volumeMounts:
+        - name: ha-config
+          mountPath: /config
+        - name: tz-config
+          mountPath: /etc/localtime
+          readOnly: true
+      volumes:
+      - name: ha-config
+        hostPath:
+          path: /var/lib/homeassistant
+          type: Directory
+      - name: tz-config
+        hostPath:
+          path: /etc/localtime

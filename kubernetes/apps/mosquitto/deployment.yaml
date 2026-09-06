@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  labels:
+    app: mosquitto
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      nodeSelector:
+        performance: high
+#      hostNetwork: true # Binds directly to host port 1883
+      containers:
+      - name: mosquitto
+        image: eclipse-mosquitto:2.1.2-alpine
+        ports:
+        - containerPort: 1883
+          name: mqtt
+        readinessProbe:
+          tcpSocket:
+            port: mqtt
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests:
+            memory: "16Mi"
+            cpu: "25m"
+          limits:
+            memory: "64Mi"
+        volumeMounts:
+        - name: config-volume
+          mountPath: /mosquitto/config/mosquitto.conf
+          subPath: mosquitto.conf
+        - name: mosquitto-data
+          mountPath: /mosquitto/data
+        - name: mosquitto-log
+          mountPath: /mosquitto/log
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mosquitto-config # References the ConfigMap above
+      - name: mosquitto-data
+        hostPath:
+          path: /var/lib/mosquitto/data
+          type: Directory
+      - name: mosquitto-log
+        hostPath:
+          path: /var/lib/mosquitto/log
+          type: Directory

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: homeassistant-ui
+spec:
+  type: NodePort
+  ports:
+    - port: 8123
+      targetPort: 8123
+      nodePort: 31230  # Exposes Home Assistant on port 31230
+  selector:
+    app: homeassistant
