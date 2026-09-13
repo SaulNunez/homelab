@@ -13,7 +13,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: openarchiver-service
+                name: open-archiver-ui
                 port:
                   number: 3000
   tls:

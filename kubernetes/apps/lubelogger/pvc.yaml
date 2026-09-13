@@ -9,3 +9,5 @@ spec:
   resources:
     requests:
       storage: 10Gi # Adjust the size as needed
+  storageClassName: local-path
+  volumeName: pvc-8431b45d-1ac7-4a40-889c-240c07527139 # pins to the pre-existing local-path volume from the default-namespace migration

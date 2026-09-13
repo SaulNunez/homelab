@@ -9,3 +9,5 @@ spec:
   resources:
     requests:
       storage: 2Gi
+  storageClassName: local-path
+  volumeName: pvc-83924dc0-d629-4622-95e1-51f0ee7ee25b # pins to the pre-existing local-path volume from the default-namespace migration; local-path volumes are node-local and non-portable anyway

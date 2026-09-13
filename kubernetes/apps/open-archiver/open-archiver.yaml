@@ -161,6 +161,8 @@ spec:
               port: http
             initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 8 # this app does synchronous CPU-heavy mailbox ingestion on the event loop, which can stall HTTP responses well past the 1s default
+            failureThreshold: 5
           resources:
             requests:
               memory: "512Mi"

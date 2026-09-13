@@ -9,6 +9,8 @@ spec:
   resources:
     requests:
       storage: 1Gi # For storing uploaded custom brand logos
+  storageClassName: local-path
+  volumeName: pvc-75de1580-1f54-4292-b3b5-1da17d6d0be3 # pins to the pre-existing local-path volume from the default-namespace migration
 
 ---
 apiVersion: v1
@@ -22,3 +24,5 @@ spec:
   resources:
     requests:
       storage: 2Gi # Wallos uses SQLite; 2GB is plenty for tracking subscriptions
+  storageClassName: local-path
+  volumeName: pvc-1b618f2e-5dc3-4f28-aa2d-81dbeb3dbbfd # pins to the pre-existing local-path volume from the default-namespace migration

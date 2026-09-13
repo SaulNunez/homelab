@@ -17,8 +17,6 @@ spec:
       labels:
         app: esphome
     spec:
-      nodeSelector:
-        performance: low
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       containers:

@@ -13,7 +13,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: esphome-service
+                name: esphome
                 port:
                   number: 6052
   tls:

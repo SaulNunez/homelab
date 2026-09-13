@@ -8,6 +8,8 @@ spec:
     - ReadWriteOnce
   resources:
     requests: { storage: 10Gi } # Space for your archives
+  storageClassName: local-path
+  volumeName: pvc-9f517e2a-c91f-4149-93e0-b48f065759fc # pins to the pre-existing local-path volume from the default-namespace migration
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -19,6 +21,8 @@ spec:
     - ReadWriteOnce
   resources:
     requests: { storage: 5Gi } # PostgreSQL Data
+  storageClassName: local-path
+  volumeName: pvc-e2463555-3796-47a0-b87a-a1e77cd60383 # pins to the pre-existing local-path volume from the default-namespace migration
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -30,6 +34,8 @@ spec:
     - ReadWriteOnce
   resources:
     requests: { storage: 1Gi } # Valkey cache data
+  storageClassName: local-path
+  volumeName: pvc-517c2451-6473-4a87-a5d0-3a10013a29c3 # pins to the pre-existing local-path volume from the default-namespace migration
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -41,3 +47,5 @@ spec:
     - ReadWriteOnce
   resources:
     requests: { storage: 5Gi } # Meilisearch indices
+  storageClassName: local-path
+  volumeName: pvc-06d866b8-fb2e-4c13-ac22-aba674c7e390 # pins to the pre-existing local-path volume from the default-namespace migration
