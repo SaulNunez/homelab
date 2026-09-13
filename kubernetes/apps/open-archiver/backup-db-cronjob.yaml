@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: open-archiver-db-backup
+  namespace: open-archiver
+spec:
+  schedule: "15 3 * * *"
+  timeZone: "America/Chihuahua"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-backup
+              image: postgres:17-alpine
+              env:
+                - name: RESTIC_HOST
+                  value: "open-archiver-postgres"
+                - name: RESTIC_REPOSITORY
+                  value: "b2:<B2_BUCKET_NAME>:db/open-archiver-postgres"
+                - name: B2_ACCOUNT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-b2-credentials
+                      key: b2-account-id
+                - name: B2_ACCOUNT_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-b2-credentials
+                      key: b2-account-key
+                - name: RESTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-b2-credentials
+                      key: restic-password
+                - name: PGHOST
+                  value: "postgres.open-archiver.svc.cluster.local"
+                - name: PGUSER
+                  value: "admin"
+                - name: PGDATABASE
+                  value: "open_archive"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: open-archiver-secrets
+                      key: postgres-password
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  apk add --no-cache restic >/dev/null
+                  restic snapshots -q >/dev/null 2>&1 || restic init
+                  pg_dump | restic backup --host "$RESTIC_HOST" --stdin --stdin-filename "$PGDATABASE.sql"
+                  restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune

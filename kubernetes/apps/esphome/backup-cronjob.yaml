@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: esphome-backup
+  namespace: home-automation
+spec:
+  schedule: "0 2 * * *"
+  timeZone: "America/Chihuahua"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: restic
+              image: restic/restic:0.18.1
+              env:
+                - name: RESTIC_HOST
+                  value: "esphome"
+                - name: RESTIC_REPOSITORY
+                  value: "b2:<B2_BUCKET_NAME>:pvc/esphome"
+                - name: B2_ACCOUNT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-b2-credentials
+                      key: b2-account-id
+                - name: B2_ACCOUNT_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-b2-credentials
+                      key: b2-account-key
+                - name: RESTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-b2-credentials
+                      key: restic-password
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  trap "find /data -name '*.db.bak' -delete" EXIT
+                  apk add --no-cache sqlite >/dev/null
+                  find /data -name '*.db' | while read -r f; do
+                    sqlite3 "$f" ".backup '${f}.bak'"
+                  done
+                  restic snapshots -q >/dev/null 2>&1 || restic init
+                  restic backup /data --host "$RESTIC_HOST" \
+                    --exclude '*.db' --exclude '*.db-wal' --exclude '*.db-shm' --exclude '*.db-journal'
+                  restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: esphome-config-pvc
