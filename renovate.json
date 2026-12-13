@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":dependencyDashboard"],
+  "kubernetes": {
+    "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Keep Immich server and machine learning on the same version",
+      "matchPackageNames": ["ghcr.io/immich-app/**"],
+      "groupName": "immich"
+    },
+    {
+      "description": "Postgres majors need a manual data migration",
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Meilisearch upgrades need a database upgrade step",
+      "matchPackageNames": ["getmeili/meilisearch"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
