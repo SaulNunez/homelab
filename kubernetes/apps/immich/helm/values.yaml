@@ -2,8 +2,6 @@ controllers:
   main:
     containers:
       main:
-        image:
-          tag: v2.6.0
         probes:
           readiness:
             enabled: true
@@ -34,6 +32,11 @@ server:
           - key: "node.kubernetes.io/disk-pressure"
             operator: "Exists"
             effect: "NoSchedule"
+      containers:
+        main:
+          image:
+            repository: ghcr.io/immich-app/immich-server
+            tag: v2.6.0
   ingress:
     main:
       enabled: true
