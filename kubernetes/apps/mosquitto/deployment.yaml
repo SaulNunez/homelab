@@ -20,7 +20,7 @@ spec:
 #      hostNetwork: true # Binds directly to host port 1883
       containers:
       - name: mosquitto
-        image: eclipse-mosquitto:2.1.2-alpine
+        image: eclipse-mosquitto:2.1.4-alpine
         ports:
         - containerPort: 1883
           name: mqtt
