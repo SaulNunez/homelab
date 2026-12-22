@@ -1,4 +1,4 @@
 creation_rules:
   - path_regex: .*\.secret\.yaml$
     encrypted_regex: ^(data|stringData)$
-    age: <AGE_PUBLIC_KEY> # replace with the age1... public key from `age-keygen`
+    age: age18tzjvg74uvvtuhnezz6cfrn0e5rj22cn8hytrmsmmz8r9z0z594qhz6vsr
