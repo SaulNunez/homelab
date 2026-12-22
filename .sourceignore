@@ -1,0 +1,3 @@
+# Not Kubernetes manifests, so Flux can't build them
+kubernetes/apps/immich/helm/
+kubernetes/apps/immich/hwaccel.ml.yml
