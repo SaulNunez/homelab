@@ -24,7 +24,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "homeassistant"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:hostpath/homeassistant"
+                  value: "b2:backup-homelab-k8s:hostpath/homeassistant"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:

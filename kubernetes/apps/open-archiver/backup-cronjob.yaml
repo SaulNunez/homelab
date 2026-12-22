@@ -22,7 +22,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "open-archiver"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:pvc/open-archiver-data"
+                  value: "b2:backup-homelab-k8s:pvc/open-archiver-data"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:

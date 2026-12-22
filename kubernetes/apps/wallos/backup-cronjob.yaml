@@ -22,7 +22,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "wallos"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:pvc/wallos"
+                  value: "b2:backup-homelab-k8s:pvc/wallos"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:

@@ -22,7 +22,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "lubelogger"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:pvc/lubelogger"
+                  value: "b2:backup-homelab-k8s:pvc/lubelogger"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:

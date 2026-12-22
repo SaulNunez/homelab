@@ -22,7 +22,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "open-archiver-postgres"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:db/open-archiver-postgres"
+                  value: "b2:backup-homelab-k8s:db/open-archiver-postgres"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:
