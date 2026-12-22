@@ -21,7 +21,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
       - name: zigbee2mqtt
-        image: koenkk/zigbee2mqtt:2.14.1
+        image: koenkk/zigbee2mqtt:2.14.4
         securityContext:
           privileged: true
         ports:
