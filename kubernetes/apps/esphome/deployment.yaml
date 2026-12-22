@@ -21,7 +21,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: esphome
-          image: ghcr.io/esphome/esphome:2026.8.2
+          image: ghcr.io/esphome/esphome:2026.12.2
           ports:
             - containerPort: 6052
               name: web-ui
