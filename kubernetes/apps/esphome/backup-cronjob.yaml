@@ -22,7 +22,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "esphome"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:pvc/esphome"
+                  value: "b2:backup-homelab-k8s:pvc/esphome"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:

@@ -22,7 +22,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "cnpg-immich-postgres"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:db/immich-postgres"
+                  value: "b2:backup-homelab-k8s:db/immich-postgres"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:

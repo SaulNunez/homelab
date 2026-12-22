@@ -22,7 +22,7 @@ spec:
                 - name: RESTIC_HOST
                   value: "immich-library"
                 - name: RESTIC_REPOSITORY
-                  value: "b2:<B2_BUCKET_NAME>:pvc/immich-library"
+                  value: "b2:backup-homelab-k8s:pvc/immich-library"
                 - name: B2_ACCOUNT_ID
                   valueFrom:
                     secretKeyRef:
