@@ -77,7 +77,7 @@ spec:
             mountPath: /meili_data
 
         - name: tika
-          image: apache/tika:3.2.2.0-full
+          image: apache/tika:3.4.0.0-full
           readinessProbe:
             httpGet:
               path: /
