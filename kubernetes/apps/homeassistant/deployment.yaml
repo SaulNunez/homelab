@@ -20,7 +20,7 @@ spec:
 #      hostNetwork: true
       containers:
       - name: homeassistant
-        image: ghcr.io/home-assistant/home-assistant:2026.9.1
+        image: ghcr.io/home-assistant/home-assistant:2026.12.3
         ports:
         - containerPort: 8123 # <--- Explicitly add this line
           name: frontend
