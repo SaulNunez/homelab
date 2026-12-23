@@ -7,6 +7,8 @@ metadata:
     app: homeassistant
 spec:
   replicas: 1
+  strategy:
+    type: Recreate # Two instances can't share /config: the second one exits on its lock file
   selector:
     matchLabels:
       app: homeassistant
@@ -36,7 +38,7 @@ spec:
             memory: "250Mi"
             cpu: "200m"
           limits:
-            memory: "500Mi"
+            memory: "1Gi"
         volumeMounts:
         - name: ha-config
           mountPath: /config
