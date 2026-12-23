@@ -75,8 +75,6 @@ metadata:
   name: apps
   namespace: flux-system
 spec:
-  # Compare with the live cluster (flux diff) before removing this line
-  suspend: true
   dependsOn:
     - name: database
     - name: tailscale
