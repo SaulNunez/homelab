@@ -7,6 +7,8 @@ metadata:
     app: zigbee2mqtt
 spec:
   replicas: 1
+  strategy:
+    type: Recreate # Two instances can't share the host port and the USB dongle
   selector:
     matchLabels:
       app: zigbee2mqtt
