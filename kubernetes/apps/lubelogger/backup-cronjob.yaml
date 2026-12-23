@@ -42,14 +42,9 @@ spec:
               args:
                 - |
                   set -e
-                  trap "find /data -name '*.db.bak' -delete" EXIT
-                  apk add --no-cache sqlite >/dev/null
-                  find /data -name '*.db' | while read -r f; do
-                    sqlite3 "$f" ".backup '${f}.bak'"
-                  done
+                  # No sqlite3 step: its .db files are LiteDB
                   restic snapshots -q >/dev/null 2>&1 || restic init
-                  restic backup /data --host "$RESTIC_HOST" \
-                    --exclude '*.db' --exclude '*.db-wal' --exclude '*.db-shm' --exclude '*.db-journal'
+                  restic backup /data --host "$RESTIC_HOST"
                   restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
               volumeMounts:
                 - name: data
