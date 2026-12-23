@@ -25,6 +25,11 @@ spec:
   # Image pulls and database migrations can be slow. A failed upgrade is not rolled
   # back, because an older server may not work with an already migrated database
   timeout: 20m
+  # The chart's schema refers to an external URL, which Flux doesn't load
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   chartRef:
     kind: OCIRepository
     name: immich-chart
