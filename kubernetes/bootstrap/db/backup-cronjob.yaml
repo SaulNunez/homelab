@@ -57,5 +57,6 @@ spec:
                   set -e
                   apk add --no-cache restic >/dev/null
                   restic snapshots -q >/dev/null 2>&1 || restic init
-                  pg_dump | restic backup --host "$RESTIC_HOST" --stdin --stdin-filename "$PGDATABASE.sql"
+                  # Let restic run pg_dump: if the dump fails, no snapshot is saved and the job fails
+                  restic backup --host "$RESTIC_HOST" --stdin-filename "$PGDATABASE.sql" --stdin-from-command -- pg_dump
                   restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
