@@ -1,0 +1,73 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: namespaces
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 2m
+  path: ./kubernetes/namespaces
+  prune: false
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: backup-secrets
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: namespaces
+  interval: 1h
+  retryInterval: 2m
+  path: ./kubernetes/backup
+  prune: false
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: database
+  namespace: flux-system
+spec:
+  # Compare with the live cluster (flux diff) before removing this line
+  suspend: true
+  dependsOn:
+    - name: backup-secrets
+  interval: 1h
+  retryInterval: 2m
+  path: ./kubernetes/bootstrap/db
+  prune: false
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  # Compare with the live cluster (flux diff) before removing this line
+  suspend: true
+  dependsOn:
+    - name: database
+  interval: 1h
+  retryInterval: 2m
+  path: ./kubernetes/apps
+  prune: false
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
