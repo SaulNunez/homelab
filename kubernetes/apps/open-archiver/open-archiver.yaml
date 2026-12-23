@@ -40,7 +40,7 @@ spec:
             mountPath: /var/lib/postgresql/data
 
         - name: valkey
-          image: valkey/valkey:8-alpine
+          image: valkey/valkey:9-alpine
           # We pass the password key into an internal variable first to use it in the launch command
           env:
           - name: VALKEY_PASSWORD
