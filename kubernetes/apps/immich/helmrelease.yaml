@@ -1,0 +1,106 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: immich-chart
+  namespace: immich
+spec:
+  interval: 24h
+  url: oci://ghcr.io/immich-app/immich-charts/immich
+  ref:
+    tag: 0.13.1
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+# Deleting this HelmRelease uninstalls Immich, unless it is suspended first
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: immich
+  namespace: immich
+spec:
+  # Must match the release that was installed with the Helm CLI, so Flux adopts it
+  releaseName: immich
+  interval: 1h
+  # Image pulls and database migrations can be slow. A failed upgrade is not rolled
+  # back, because an older server may not work with an already migrated database
+  timeout: 20m
+  chartRef:
+    kind: OCIRepository
+    name: immich-chart
+  values:
+    # Shared by the server, machine learning and Valkey. Don't set probes here: they
+    # would be merged into Valkey's. The chart already has probes for each of them
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              DB_HOSTNAME: homelab-postgres-cluster-rw.database.svc.cluster.local
+              DB_USERNAME: immich_user
+              DB_DATABASE_NAME: immich
+              DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: immich-db-password
+                    key: password
+              REDIS_HOSTNAME: '{{ printf "%s-valkey" .Release.Name }}'
+              IMMICH_MACHINE_LEARNING_URL: '{{ printf "http://%s-machine-learning:3003" .Release.Name }}'
+
+    server:
+      controllers:
+        main:
+          pod:
+            tolerations:
+              - key: "node.kubernetes.io/disk-pressure"
+                operator: "Exists"
+                effect: "NoSchedule"
+          containers:
+            main:
+              image:
+                repository: ghcr.io/immich-app/immich-server
+                tag: v2.7.0
+      ingress:
+        main:
+          enabled: true
+          className: tailscale
+          annotations:
+            tailscale.com/hostname: "immich"
+          hosts:
+            - host: immich.tailf88621.ts.net
+              paths:
+                - path: /
+                  service:
+                    identifier: main
+          tls:
+            - hosts:
+                - immich.tailf88621.ts.net
+
+    machine-learning:
+      enabled: true
+      controllers:
+        main:
+          pod:
+            tolerations:
+              - key: "node.kubernetes.io/disk-pressure"
+                operator: "Exists"
+                effect: "NoSchedule"
+          containers:
+            main:
+              image:
+                repository: ghcr.io/immich-app/immich-machine-learning
+                tag: v2.7.0-rknn
+              securityContext:
+                privileged: true
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 512Mi
+
+    immich:
+      persistence:
+        library:
+          existingClaim: immich-library-pvc
+
+    valkey:
+      enabled: true
