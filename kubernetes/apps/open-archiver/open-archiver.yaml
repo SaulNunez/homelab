@@ -111,7 +111,7 @@ spec:
 #        performance: high
       containers:
         - name: open-archiver
-          image: logiclabshq/open-archiver:v0.6.0
+          image: logiclabshq/open-archiver:v0.7.0
           envFrom:
             - configMapRef:
                 name: open-archiver-app-configmap
