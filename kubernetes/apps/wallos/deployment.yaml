@@ -21,7 +21,7 @@ spec:
 #        performance: high # Forces Wallos to run on the Orange Pi 3B (SSD backed)
       containers:
       - name: wallos
-        image: bellamy/wallos:5.13.1
+        image: bellamy/wallos:6.2.0
         ports:
         - containerPort: 80
           name: http
