@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lubelogger-config
+  namespace: lubelogger
+data:
+  DNS_SERVER: "9.9.9.9"
+  LANG: "en_US.UTF-8"
+  LC_ALL: "en_US.UTF-8"
+  LUBELOGGER_DOMAIN: '"lubelogger.tailf88621.ts.net"'
+  LUBELOGGER_MOTD: '"My Car"'
+  SERVICEPORT: "8080"
