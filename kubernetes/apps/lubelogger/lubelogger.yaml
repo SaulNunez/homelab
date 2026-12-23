@@ -21,7 +21,7 @@ spec:
       containers:
         # 1. Your Main Application Container
         - name: app-container
-          image: ghcr.io/hargata/lubelogger:v1.7.2 # Replace with your actual image URL
+          image: ghcr.io/hargata/lubelogger:v1.7.5 # Replace with your actual image URL
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
