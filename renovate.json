@@ -4,6 +4,9 @@
   "kubernetes": {
     "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
   },
+  "flux": {
+    "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
+  },
   "packageRules": [
     {
       "description": "Keep Immich server and machine learning on the same version",
