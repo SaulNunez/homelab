@@ -64,7 +64,7 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-server
-                tag: v2.7.0
+                tag: v3.4.3
       ingress:
         main:
           enabled: true
@@ -94,7 +94,7 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-machine-learning
-                tag: v2.7.0-rknn
+                tag: v3.4.3-rknn
               securityContext:
                 privileged: true
               resources:
