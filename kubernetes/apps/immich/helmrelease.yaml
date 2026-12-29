@@ -65,6 +65,14 @@ spec:
               image:
                 repository: ghcr.io/immich-app/immich-server
                 tag: v4.0.1
+              env:
+                # Hardware transcoding on the Orange Pi 3B (RK3566). This locks the same
+                # setting in the web UI. Immich falls back to the CPU if a transcode fails
+                IMMICH_CONFIG_FFMPEG_ACCEL: rkmpp
+              # Needed to use the video devices: /dev/mpp_service, /dev/rga, /dev/dri
+              # and /dev/dma_heap. It also gives the server root access to the node
+              securityContext:
+                privileged: true
       ingress:
         main:
           enabled: true
